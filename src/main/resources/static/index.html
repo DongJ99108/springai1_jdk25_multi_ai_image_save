@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring AI Multi Provider Test</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #d9e1ec;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --code: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #111827, #1d4ed8);
+            color: white;
+            padding: 34px 22px;
+        }
+
+        header .wrap, main {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 21px;
+        }
+
+        p {
+            margin: 0 0 12px;
+        }
+
+        main {
+            padding: 24px 18px 60px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 13px;
+            font: inherit;
+            background: white;
+            color: var(--text);
+        }
+
+        textarea {
+            min-height: 112px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button, .link-button {
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:hover, .link-button:hover {
+            background: var(--primary-dark);
+        }
+
+        button.secondary, .link-button.secondary {
+            background: #475569;
+        }
+
+        button.secondary:hover, .link-button.secondary:hover {
+            background: #334155;
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        button.danger:hover {
+            background: #b91c1c;
+        }
+
+        .output {
+            min-height: 140px;
+            margin-top: 14px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .output.code {
+            background: var(--code);
+            color: #e5e7eb;
+            font-family: Consolas, Monaco, "Courier New", monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .status {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .status.ok {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .status.error {
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .pill {
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: #e0ecff;
+            color: #1e40af;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .sample {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .sample:hover {
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 850px) {
+            .grid, .row, .sample-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <h1>Spring AI Multi Provider 테스트 UI</h1>
+        <p>OpenAI, Gemini, Ollama를 선택해서 일반 요청과 스트리밍 요청을 테스트합니다.</p>
+        <p class="hint" style="color:#dbeafe;">실행 주소: http://localhost:8080/</p>
+    </div>
+</header>
+
+<main>
+    <section class="card wide">
+        <h2>1. 사용 가능한 AI Provider 확인</h2>
+        <p class="hint">서버에 실제 등록된 ChatModel 목록을 `/chat/providers`로 확인합니다.</p>
+        <div class="button-row">
+            <button type="button" onclick="loadProviders()">Provider 목록 불러오기</button>
+        </div>
+        <div id="providersPills" class="pill-list"></div>
+        <pre id="providersOutput" class="output code">아직 조회하지 않았습니다.</pre>
+    </section>
+
+    <section class="grid">
+        <div class="card">
+            <h2>2. AI 채팅 테스트</h2>
+            <div class="row">
+                <div>
+                    <label for="provider">Provider</label>
+                    <select id="provider">
+                        <option value="openai">OpenAI</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="ollama">Ollama</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="question">질문</label>
+                    <textarea id="question">JWT를 초보자도 이해할 수 있게 쉽게 설명해줘</textarea>
+                </div>
+            </div>
+            <div class="button-row">
+                <button type="button" onclick="sendNormalChat()">일반 요청</button>
+                <button type="button" onclick="sendStreamChat()">스트리밍 요청</button>
+                <button type="button" class="danger" onclick="stopStream()">스트리밍 중지</button>
+            </div>
+            <div id="chatStatus" class="status">대기 중입니다.</div>
+            <div id="chatOutput" class="output">결과가 여기에 표시됩니다.</div>
+        </div>
+
+        <div class="card">
+            <h2>3. 샘플 질문</h2>
+            <p class="hint">클릭하면 왼쪽 질문 입력창에 들어갑니다.</p>
+            <div class="sample-grid">
+                <div class="sample" onclick="setQuestion('JWT Access Token과 Refresh Token의 차이를 표 없이 쉽게 설명해줘')">JWT 토큰 차이</div>
+                <div class="sample" onclick="setQuestion('Spring Security에서 AuthenticationManager의 역할을 초보자용으로 설명해줘')">Spring Security</div>
+                <div class="sample" onclick="setQuestion('CORS 오류가 발생하는 이유를 브라우저, 프론트엔드, 백엔드 관점으로 설명해줘')">CORS 오류</div>
+                <div class="sample" onclick="setQuestion('JPA와 JDBC의 차이를 강의용으로 짧게 설명해줘')">JPA vs JDBC</div>
+                <div class="sample" onclick="setQuestion('Docker Compose를 쓰는 이유를 Spring Boot와 DB 예제로 설명해줘')">Docker Compose</div>
+                <div class="sample" onclick="setQuestion('Ollama 로컬 LLM이 OpenAI API보다 느릴 수 있는 이유를 설명해줘')">Ollama 속도</div>
+            </div>
+            <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;">
+            <h2>4. 다른 예제 화면</h2>
+            <div class="button-row">
+                <a class="link-button secondary" href="/news">뉴스 Tool 화면</a>
+                <a class="link-button secondary" href="/vision">이미지 분석 화면</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid" style="margin-top:18px;">
+        <div class="card">
+            <h2>5. 템플릿 / Tool / JSON 테스트</h2>
+            <p class="hint">선택한 Provider로 기존 API를 빠르게 호출합니다.</p>
+            <div class="row">
+                <div>
+                    <label for="quickProvider">Provider</label>
+                    <select id="quickProvider">
+                        <option value="openai">OpenAI</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="ollama">Ollama</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="helloName">이름</label>
+                    <input id="helloName" value="홍길동">
+                </div>
+            </div>
+            <div class="button-row">
+                <button type="button" onclick="testHello()">/chat/hello</button>
+                <button type="button" onclick="testDateKo()">/date/ko</button>
+                <button type="button" onclick="testDummy()">/dummy JSON</button>
+            </div>
+            <pre id="quickOutput" class="output code">결과가 여기에 표시됩니다.</pre>
+        </div>
+
+        <div class="card">
+            <h2>6. SQL 생성 테스트</h2>
+            <p class="hint">AI가 H2 DB 스키마를 보고 SELECT SQL을 생성하고 실행합니다.</p>
+            <div class="row">
+                <div>
+                    <label for="sqlProvider">Provider</label>
+                    <select id="sqlProvider">
+                        <option value="openai">OpenAI</option>
+                        <option value="gemini">Gemini</option>
+                        <option value="ollama">Ollama</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="sqlQuestion">질문</label>
+                    <input id="sqlQuestion" value="전체 책 목록을 보여줘">
+                </div>
+            </div>
+            <div class="button-row">
+                <button type="button" onclick="testSql()">SQL 테스트</button>
+            </div>
+            <pre id="sqlOutput" class="output code">결과가 여기에 표시됩니다.</pre>
+        </div>
+    </section>
+
+    <section class="card wide" style="margin-top:18px;">
+        <h2>7. 이미지 생성 테스트</h2>
+        <p class="hint">이미지 생성은 현재 예제에서 OpenAI ImageModel을 사용합니다. API Key와 이미지 모델 권한이 필요합니다.</p>
+        <div class="row">
+            <div>
+                <label for="imagePrompt">이미지 프롬프트</label>
+            </div>
+            <div>
+                <input id="imagePrompt" value="A cute robot teaching Spring Boot in a classroom, digital art">
+            </div>
+        </div>
+        <div class="button-row">
+            <button type="button" onclick="openImageGeneration()">새 탭에서 이미지 생성</button>
+        </div>
+    </section>
+</main>
+
+<script>
+    let eventSource = null;
+
+    function $(id) {
+        return document.getElementById(id);
+    }
+
+    function selectedProvider() {
+        return $('provider').value;
+    }
+
+    function encode(value) {
+        return encodeURIComponent(value);
+    }
+
+    function setQuestion(text) {
+        $('question').value = text;
+        $('question').focus();
+    }
+
+    function setStatus(id, message, type = '') {
+        const el = $(id);
+        el.textContent = message;
+        el.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    function pretty(data) {
+        if (typeof data === 'string') {
+            try {
+                return JSON.stringify(JSON.parse(data), null, 2);
+            } catch (e) {
+                return data;
+            }
+        }
+        return JSON.stringify(data, null, 2);
+    }
+
+    async function fetchText(url, outputId) {
+        const output = $(outputId);
+        output.textContent = '요청 중입니다...';
+        try {
+            const response = await fetch(url);
+            const text = await response.text();
+            if (!response.ok) {
+                output.textContent = `[HTTP ${response.status}]\n${text}`;
+                return;
+            }
+            output.textContent = pretty(text);
+        } catch (error) {
+            output.textContent = '요청 실패: ' + error.message;
+        }
+    }
+
+    async function loadProviders() {
+        const output = $('providersOutput');
+        const pills = $('providersPills');
+        output.textContent = '조회 중입니다...';
+        pills.innerHTML = '';
+        try {
+            const response = await fetch('/chat/providers');
+            const data = await response.json();
+            output.textContent = JSON.stringify(data, null, 2);
+            const providers = data.availableProviders || [];
+            providers.forEach(provider => {
+                const span = document.createElement('span');
+                span.className = 'pill';
+                span.textContent = provider;
+                pills.appendChild(span);
+            });
+        } catch (error) {
+            output.textContent = 'Provider 조회 실패: ' + error.message;
+        }
+    }
+
+    async function sendNormalChat() {
+        stopStream(false);
+        const provider = selectedProvider();
+        const question = $('question').value.trim();
+        if (!question) {
+            alert('질문을 입력하세요.');
+            return;
+        }
+
+        $('chatOutput').textContent = '일반 요청 처리 중입니다. Ollama는 응답 완료까지 오래 걸릴 수 있습니다.';
+        setStatus('chatStatus', `${provider} 일반 요청 중...`);
+
+        try {
+            const response = await fetch(`/chat?provider=${encode(provider)}&q=${encode(question)}`);
+            const text = await response.text();
+            if (!response.ok) {
+                $('chatOutput').textContent = `[HTTP ${response.status}]\n${text}`;
+                setStatus('chatStatus', '요청 실패', 'error');
+                return;
+            }
+            $('chatOutput').textContent = text;
+            setStatus('chatStatus', '일반 요청 완료', 'ok');
+        } catch (error) {
+            $('chatOutput').textContent = '요청 실패: ' + error.message;
+            setStatus('chatStatus', '요청 실패', 'error');
+        }
+    }
+
+    function sendStreamChat() {
+        stopStream(false);
+        const provider = selectedProvider();
+        const question = $('question').value.trim();
+        if (!question) {
+            alert('질문을 입력하세요.');
+            return;
+        }
+
+        $('chatOutput').textContent = '';
+        setStatus('chatStatus', `${provider} 스트리밍 연결 중...`);
+
+        const url = `/chat/stream?provider=${encode(provider)}&q=${encode(question)}`;
+        eventSource = new EventSource(url);
+
+        eventSource.onopen = function () {
+            setStatus('chatStatus', `${provider} 스트리밍 수신 중...`, 'ok');
+        };
+
+        eventSource.onmessage = function (event) {
+            $('chatOutput').textContent += event.data;
+        };
+
+        eventSource.onerror = function () {
+            // SSE는 서버 스트림 종료 시 브라우저가 error 이벤트를 발생시키는 경우가 있어,
+            // 이미 내용이 있으면 완료로 표시합니다.
+            if ($('chatOutput').textContent.trim()) {
+                setStatus('chatStatus', '스트리밍 완료 또는 연결 종료', 'ok');
+            } else {
+                setStatus('chatStatus', '스트리밍 연결 실패. 서버 로그와 Ollama 실행 상태를 확인하세요.', 'error');
+            }
+            stopStream(false);
+        };
+    }
+
+    function stopStream(showMessage = true) {
+        if (eventSource) {
+            eventSource.close();
+            eventSource = null;
+            if (showMessage) {
+                setStatus('chatStatus', '스트리밍을 중지했습니다.');
+            }
+        }
+    }
+
+    function testHello() {
+        const provider = $('quickProvider').value;
+        const name = $('helloName').value || '홍길동';
+        fetchText(`/chat/hello?provider=${encode(provider)}&name=${encode(name)}`, 'quickOutput');
+    }
+
+    function testDateKo() {
+        const provider = $('quickProvider').value;
+        fetchText(`/date/ko?provider=${encode(provider)}`, 'quickOutput');
+    }
+
+    function testDummy() {
+        const provider = $('quickProvider').value;
+        fetchText(`/dummy?provider=${encode(provider)}`, 'quickOutput');
+    }
+
+    function testSql() {
+        const provider = $('sqlProvider').value;
+        const question = $('sqlQuestion').value || '전체 책 목록을 보여줘';
+        fetchText(`/sql?provider=${encode(provider)}&q=${encode(question)}`, 'sqlOutput');
+    }
+
+    function openImageGeneration() {
+        const prompt = $('imagePrompt').value || 'A cute robot teaching Spring Boot in a classroom';
+        window.open(`/imgGen?request=${encode(prompt)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    loadProviders();
+</script>
+</body>
+</html>

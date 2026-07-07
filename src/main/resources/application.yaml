@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: springai1
+
+  # H2 데이터베이스 콘솔
+  h2:
+    console:
+      enabled: true
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: test
+    password:
+
+  ai:
+    # 여러 ChatModel을 동시에 사용하려면 특정 provider 하나로 고정하는
+    # spring.ai.model.chat=openai 같은 설정을 두지 않는 편이 안전합니다.
+
+    # OpenAI API
+    openai:
+      api-key: ${OPENAI_API_KEY:dummy-openai-key}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+        temperature: 0.7
+
+    # Gemini API - Google AI Studio API Key 사용
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:dummy-gemini-key}
+        chat:
+          model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.7
+
+    # Ollama local model
+    # gemma4:latest는 약 9.6GB라 CPU 환경에서는 첫 응답이 매우 느릴 수 있습니다.
+    # 빠른 강의 실습은 gemma4:e2b 또는 gemma3:1b 같은 작은 모델을 권장합니다.
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:gemma4:e2b}
+        temperature: 0.7
+        num-predict: ${OLLAMA_NUM_PREDICT:256}
+        num-ctx: ${OLLAMA_NUM_CTX:2048}
+        keep-alive: ${OLLAMA_KEEP_ALIVE:10m}
+        think: ${OLLAMA_THINK:false}
+      init:
+        pull-model-strategy: never
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
